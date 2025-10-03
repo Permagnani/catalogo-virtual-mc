@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo Virtual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root{
+      --magenta:#e6258c;       /* magenta principal */
+      --magenta-700:#b91f70;   /* hover */
+      --verde:#0b3d2e;         /* verde escuro */
+      --verde-700:#083226;     /* hover */
+      --bg:#0e0f11;            /* fundo */
+      --card:#14171a;          /* cards */
+      --text:#f7f7f7;          /* texto */
+      --muted:#9aa3a9;         /* texto secundário */
+      --ok:#12b886;
+      --danger:#ff4d6d;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; color:var(--text); background: radial-gradient(1200px 600px at 15% -10%, rgba(230,37,140,.20), transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, rgba(11,61,46,.20), transparent 55%), var(--bg);
+    }
+
+    /* Topbar */
+    .topbar{
+      position:sticky; top:0; z-index:50; backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(14,15,17,.9), rgba(14,15,17,.65));
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .container{max-width:1150px; margin:0 auto; padding:14px 20px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .brand .logo{
+      width:36px; height:36px; border-radius:10px; box-shadow:var(--shadow);
+      background: conic-gradient(from 210deg, var(--magenta), var(--verde));
+    }
+    .brand h1{font-size:18px; margin:0; letter-spacing:.3px}
+
+    .tabs{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+    .tab{
+      padding:10px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.12);
+      background:linear-gradient(180deg, rgba(20,23,26,.9), rgba(20,23,26,.65));
+      color:var(--text); cursor:pointer; transition:.2s; font-weight:600; font-size:13px;
+    }
+    .tab.active{ border-color: transparent; background: linear-gradient(90deg, var(--magenta), var(--verde)); }
+
+    /* Main layout */
+    .grid{
+      display:grid; grid-template-columns: 1fr 350px; gap:22px; align-items:start; padding:24px 20px; max-width:1150px; margin:0 auto;
+    }
+    @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+
+    /* Category header */
+    .cat-title{ display:flex; align-items:center; justify-content:space-between; margin:10px 0 12px; }
+    .cat-title h2{ margin:0; font-size:20px; letter-spacing:.2px }
+    .cat-title small{ color:var(--muted) }
+
+    /* Product list */
+    .list{ display:grid; grid-template-columns: repeat( auto-fill, minmax(260px,1fr) ); gap:14px; }
+    .card{ background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius: var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-height:180px; }
+
+    /* Image area optimized for PNGs com fundo transparente */
+    .thumb{ position:relative; height:120px; background:
+      linear-gradient(45deg, rgba(255,255,255,.04) 25%, transparent 25%) 0 0/22px 22px,
+      linear-gradient(-45deg, rgba(255,255,255,.04) 25%, transparent 25%) 0 0/22px 22px,
+      radial-gradient(700px 220px at 100% 0%, rgba(230,37,140,.10), transparent 60%),
+      radial-gradient(800px 300px at 0% 0%, rgba(11,61,46,.10), transparent 60%),
+      #0f1215;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .thumb img{ max-height:100%; max-width:100%; object-fit:contain }
+
+    .card-body{ padding:14px; display:flex; flex-direction:column; gap:10px; flex:1 }
+    .title{ font-weight:700; font-size:15px; line-height:1.2 }
+    .meta{ font-size:12px; color:var(--muted) }
+
+    details{ background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:10px; padding:8px 10px }
+    details summary{ cursor:pointer; font-weight:600 }
+
+    .actions{ display:flex; align-items:center; gap:8px; margin-top:auto }
+    .qty{ display:flex; align-items:center; border:1px solid rgba(255,255,255,.12); border-radius:999px; overflow:hidden }
+    .qty input{ width:56px; text-align:center; border:none; outline:none; background:transparent; color:var(--text); padding:8px 0 }
+    .qty button{ border:none; background:transparent; color:var(--text); width:34px; height:32px; cursor:pointer }
+
+    .btn{ border:none; border-radius:12px; padding:10px 12px; font-weight:700; cursor:pointer; transition:.2s; }
+    .btn-magenta{ background:var(--magenta); color:white }
+    .btn-magenta:hover{ background:var(--magenta-700) }
+    .price{ margin-left:auto; font-weight:800 }
+
+    /* Cart */
+    .cart{ position:sticky; top:92px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.12); border-radius: var(--radius); box-shadow:var(--shadow) }
+    .cart header{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.08) }
+    .cart header h3{ margin:0; font-size:16px }
+    .cart .body{ padding:10px 12px; max-height:48vh; overflow:auto }
+    .empty{ color:var(--muted); text-align:center; padding:16px }
+    .line{ display:grid; grid-template-columns: 1fr auto auto; gap:8px; align-items:center; padding:8px 6px; border-radius:10px }
+    .line:hover{ background:rgba(255,255,255,.04) }
+    .line .name{ font-weight:600; font-size:13px }
+    .line .muted{ color:var(--muted); font-size:12px }
+    .line .subtotal{ font-weight:800 }
+    .cart .footer{ padding:14px 12px; border-top:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:10px }
+    .total{ display:flex; align-items:center; justify-content:space-between; font-weight:800 }
+
+    .btn-wa{ background: linear-gradient(90deg, var(--verde), #128C7E); color:white }
+    .btn-wa:hover{ filter:brightness(1.05) }
+
+    /* Floating WhatsApp contact */
+    .floating-wa{
+      position:fixed; right:20px; bottom:20px; z-index:60;
+      display:flex; align-items:center; gap:10px; text-decoration:none;
+      background: linear-gradient(90deg, var(--verde), #25D366);
+      color:white; padding:12px 14px; border-radius: 999px; box-shadow: var(--shadow);
+      font-weight: 800;
+    }
+    .floating-wa i{ font-size:18px }
+
+    /* Utility */
+    .hidden{ display:none !important }
+    .muted{ color:var(--muted) }
+    .badge{ font-size:11px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.10); padding:4px 8px; border-radius:999px }
+  </style>
+</head>
+<body>
+  <!-- TOPO -->
+  <div class="topbar">
+    <div class="container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>Catálogo Virtual</h1>
+      </div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section>
+      <div id="categoryHeader" class="cat-title">
+        <h2></h2>
+        <small class="muted"></small>
+      </div>
+      <div id="productList" class="list" aria-live="polite"></div>
+    </section>
+
+    <!-- CARRINHO -->
+    <aside class="cart" aria-label="Carrinho">
+      <header>
+        <h3>Carrinho</h3>
+        <span class="badge" id="itemsCount">0 itens</span>
+      </header>
+      <div class="body" id="cartBody">
+        <div class="empty">Seu carrinho está vazio.</div>
+      </div>
+      <div class="footer">
+        <div class="total"><span>Total</span><span id="grandTotal">R$ 0,00</span></div>
+        <button class="btn btn-wa" id="btnSendWA"><i class="fa-brands fa-whatsapp"></i> Enviar pedido no WhatsApp</button>
+        <small class="muted">Configurar número do vendedor: <strong id="waNumberPreview">(11) 90000-0000</strong></small>
+        <label class="muted" style="font-size:12px">Número WhatsApp do vendedor
+          <input id="waNumber" type="tel" placeholder="5511990000000" style="width:100%; margin-top:6px; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.03); color:var(--text)">
+        </label>
+        <button id="btnClear" class="btn" style="background:rgba(255,255,255,.06); color:var(--text)">Limpar carrinho</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Botão flutuante de contato -->
+  <a class="floating-wa" id="btnChatWA" href="#" target="_blank" rel="noopener">
+    <i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp
+  </a>
+
+  <script>
+    // ======= Dados do catálogo =======
+    const CURRENCY = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' });
+
+    const catalog = {
+      'Cana': [
+        {name:'Caldo de cana (cx)', price:100.00, unit:'Caixa com 10 litros', image:null},
+        {name:'Palitinho c/ 50 (pct)', price:35.00, unit:'50 unidades', image:null},
+        {name:'Palitinho clássico (pct)', price:8.10, unit:'12 unidades', image:null},
+        {name:'Palitinho morango (pct)', price:8.10, unit:'12 unidades', image:null},
+        {name:'Palitinho maracujá (pct)', price:8.10, unit:'12 unidades', image:null},
+        {name:'Palitinho abacaxi (pct)', price:8.10, unit:'12 unidades', image:null},
+        {name:'Palitinho manga (pct)', price:8.10, unit:'12 unidades', image:null},
+        {name:'Melaço de cana (un)', price:8.63, unit:'Unidade', image:null},
+        {name:'Rapadura (un)', price:17.00, unit:'1,5 kg', image:null},
+      ],
+      'Polpas': [
+        {name:'Polpa de morango (un)', price:10.40, unit:'500 g', image:null},
+        {name:'Polpa de maracujá (un)', price:27.60, unit:'500 g', image:null},
+        {name:'Polpa de manga (un)', price:10.40, unit:'500 g', image:null},
+        {name:'Polpa de abacaxi (un)', price:15.10, unit:'500 g', image:null},
+        {name:'Polpa detox (un)', price:3.40, unit:'Cada polpa faz 1 copo', image:null},
+        {name:'Polpa orange (un)', price:3.30, unit:'Cada polpa faz 1 copo', image:null},
+        {name:'Polpa pré-treino (un)', price:3.89, unit:'Cada polpa faz 1 copo', image:null},
+        {name:'Polpa pós-treino (un)', price:3.00, unit:'Cada polpa faz 1 copo', image:null},
+      ],
+      'Frutas': [
+        {name:'Abacaxi (un)', price:12.00, unit:'Unidade', image:null},
+        {name:'Manga (un)', price:4.00, unit:'Unidade', image:null},
+        {name:'Limão taiti (pct)', price:3.60, unit:'6 unidades', image:null},
+        {name:'Limão Siciliano P (pct)', price:34.50, unit:'20 unidades', image:null},
+        {name:'Limão Siciliano G (1/2 dz)', price:14.50, unit:'6 unidades', image:null},
+        {name:'Caixa de Morango (cx)', price:48.00, unit:'4 bandejas — sugerido', image:null},
+        {name:'Bandeja de Morango (bd)', price:12.00, unit:'Unidade — sugerido', image:null},
+        {name:'Banana (dz)', price:8.00, unit:'12 unidades — sugerido', image:null},
+        {name:'Meia dúzia de Banana (meia dz)', price:4.50, unit:'6 unidades — sugerido', image:null},
+      ],
+      'Embalagens': [
+        {name:'Copo 350ml (cx)', price:622.68, unit:'1000 unidades', image:null},
+        {name:'Copo 250ml (cx)', price:384.29, unit:'1000 unidades', image:null},
+        {name:'Tampa Bolha (cx)', price:202.00, unit:'1000 unidades', image:null},
+      ],
+      'Bebidas': [
+        {name:'Rum Bacardí Carta Ouro (un)', price:47.49, unit:'Unidade', image:null},
+        {name:'Vodka Smirnoff (un)', price:38.44, unit:'Unidade', image:null},
+        {name:'Cachaça Sagatiba (un)', price:30.00, unit:'Unidade', image:null},
+        {name:'Água Mineral (pct)', price:21.94, unit:'12 unidades', image:null},
+        {name:'Leite de coco (un)', price:8.99, unit:'Unidade', image:null},
+      ],
+      'Alimentos em pó': [
+        {name:'Matcha (un)', price:180.00, unit:'250 g', image:null},
+        {name:'Café solúvel (un)', price:6.63, unit:'50 g', image:null},
+        {name:'Cacau em pó (un)', price:19.43, unit:'100 g', image:null},
+      ],
+      'Descartáveis': [
+        {name:'Canudo (cx)', price:150.00, unit:'2000 unidades', image:null},
+        {name:'Guardanapo (cx)', price:84.00, unit:'20 pacotes', image:null},
+        {name:'Perflex (cx)', price:148.50, unit:'6 rolos', image:null},
+        {name:'Luva P (pct)', price:34.96, unit:'100 unidades', image:null},
+        {name:'Luva M (pct)', price:34.96, unit:'100 unidades', image:null},
+        {name:'Luva G (pct)', price:34.96, unit:'100 unidades', image:null},
+        {name:'Touca (pct)', price:40.36, unit:'1000 unidades', image:null},
+        {name:'Pazinha Sobremesa (pct)', price:27.00, unit:'1000 unidades', image:null},
+        {name:'Copo p/ degustação (pct)', price:3.54, unit:'50 unidades', image:null},
+        {name:'Caixa de bobina p/ maquininha 57x15 (cx)', price:181.87, unit:'100 rolos', image:null},
+        {name:'Caixa de bobina p/ impressora térmica 80x40 (cx)', price:56.29, unit:'10 rolos', image:null},
+        {name:'Saco de lixo 60L (pct)', price:53.30, unit:'Pacote', image:null},
+        {name:'Saco de lixo verde (pct)', price:7.50, unit:'Pacote', image:null},
+      ],
+      'Limpeza': [
+        {name:'Veja (un)', price:11.56, unit:'Unidade', image:null},
+        {name:'Esponja (pct)', price:8.84, unit:'3 unidades', image:null},
+        {name:'Álcool Líquido (un)', price:6.20, unit:'Unidade', image:null},
+        {name:'Álcool em Gel (un)', price:12.41, unit:'Unidade', image:null},
+        {name:'Limpa vidro (un)', price:27.35, unit:'Unidade', image:null},
+        {name:'Refil Detergente (5L)', price:8.90, unit:'Galão 5 L', image:null},
+        {name:'Refil Cloro (5L)', price:4.60, unit:'Galão 5 L', image:null},
+        {name:'Refil Desinfetante (5L)', price:4.60, unit:'Galão 5 L', image:null},
+      ],
+    };
+
+    // Estado do app
+    let currentCategory = Object.keys(catalog)[0];
+    const cart = new Map(); // key: item name | value: {qty, price, unit}
+
+    // DOM refs
+    const tabs = document.getElementById('tabs');
+    const header = document.getElementById('categoryHeader');
+    const productList = document.getElementById('productList');
+    const cartBody = document.getElementById('cartBody');
+    const itemsCount = document.getElementById('itemsCount');
+    const grandTotal = document.getElementById('grandTotal');
+    const btnSendWA = document.getElementById('btnSendWA');
+    const btnChatWA = document.getElementById('btnChatWA');
+    const btnClear = document.getElementById('btnClear');
+    const waNumber = document.getElementById('waNumber');
+    const waNumberPreview = document.getElementById('waNumberPreview');
+
+    // ======= Renderização =======
+    function renderTabs(){
+      tabs.innerHTML = '';
+      Object.keys(catalog).forEach(cat => {
+        const b = document.createElement('button');
+        b.className = 'tab' + (cat===currentCategory ? ' active':'');
+        b.textContent = cat;
+        b.onclick = () => { currentCategory = cat; render(); };
+        tabs.appendChild(b);
+      });
+    }
+
+    function renderHeader(){
+      header.querySelector('h2').textContent = currentCategory;
+      header.querySelector('small').textContent = catalog[currentCategory].length + ' produtos';
+    }
+
+    function productCard(item){
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="thumb">${item.image ? `<img src="${item.image}" alt="${item.name}">` : `<i class='fa-solid fa-cubes' aria-hidden='true' style="opacity:.38; font-size:28px"></i>`}</div>
+        <div class="card-body">
+          <div class="title">${item.name}</div>
+          <div class="meta">${item.unit}</div>
+          <div class="actions">
+            <div class="qty" aria-label="Quantidade">
+              <button type="button" class="dec" title="Diminuir">−</button>
+              <input type="number" min="0" value="0" inputmode="numeric" aria-label="Quantidade de ${item.name}">
+              <button type="button" class="inc" title="Aumentar">+</button>
+            </div>
+            <span class="price">${CURRENCY.format(item.price)}</span>
+            <button class="btn btn-magenta add">Adicionar</button>
+          </div>
+        </div>`;
+
+      const input = card.querySelector('input');
+      card.querySelector('.inc').onclick = ()=> input.value = (+input.value||0)+1;
+      card.querySelector('.dec').onclick = ()=> input.value = Math.max(0,(+input.value||0)-1);
+      card.querySelector('.add').onclick = ()=> {
+        const q = +input.value||0; if(!q) return;
+        const key = item.name;
+        const prev = cart.get(key) || { qty:0, price:item.price, unit:item.unit };
+        prev.qty += q; cart.set(key, prev); input.value = 0; renderCart();
+      };
+
+      return card;
+    }
+
+    function renderProducts(){
+      productList.innerHTML = '';
+      catalog[currentCategory].forEach(item => productList.appendChild(productCard(item)));
+    }
+
+    function renderCart(){
+      const entries = [...cart.entries()].filter(([,v])=>v.qty>0);
+      const totalQty = entries.reduce((s,[,v])=>s+v.qty,0);
+      const total = entries.reduce((s,[,v])=>s+v.qty*v.price,0);
+
+      itemsCount.textContent = `${totalQty} ${totalQty===1?'item':'itens'}`;
+      grandTotal.textContent = CURRENCY.format(total);
+
+      if(entries.length===0){ cartBody.innerHTML = '<div class="empty">Seu carrinho está vazio.</div>'; return; }
+
+      cartBody.innerHTML = '';
+      entries.forEach(([name, v])=>{
+        const row = document.createElement('div');
+        row.className = 'line';
+        row.innerHTML = `
+          <div>
+            <div class="name">${name}</div>
+            <div class="muted">${v.qty} × ${CURRENCY.format(v.price)} (${v.unit})</div>
+          </div>
+          <div class="subtotal">${CURRENCY.format(v.qty*v.price)}</div>
+          <div>
+            <button title="Diminuir" class="btn" style="padding:6px 10px; background:rgba(255,255,255,.06); color:var(--text)"><i class="fa-solid fa-minus"></i></button>
+            <button title="Aumentar" class="btn" style="padding:6px 10px; background:var(--magenta); color:white"><i class="fa-solid fa-plus"></i></button>
+            <button title="Remover" class="btn" style="padding:6px 10px; background:rgba(255,255,255,.06); color:var(--danger)"><i class="fa-solid fa-trash"></i></button>
+          </div>`;
+        const [decBtn, incBtn, delBtn] = row.querySelectorAll('button');
+        decBtn.onclick = ()=>{ v.qty=Math.max(0,v.qty-1); if(v.qty===0) cart.delete(name); renderCart(); };
+        incBtn.onclick = ()=>{ v.qty+=1; renderCart(); };
+        delBtn.onclick = ()=>{ cart.delete(name); renderCart(); };
+        cartBody.appendChild(row);
+      });
+    }
+
+    function render(){
+      renderTabs();
+      renderHeader();
+      renderProducts();
+      renderCart();
+      persist();
+    }
+
+    // ======= WhatsApp =======
+    function normalizePhone(raw){
+      // aceita 55DDDNxxxxx
+      const digits = (raw||'').replace(/\D+/g,'');
+      if(!digits) return '';
+      // se vier 11 dígitos (BR sem país), prefixa 55
+      if(digits.length===10 || digits.length===11) return '55'+digits;
+      return digits;
+    }
+
+    function buildOrderText(){
+      const lines = [
+        `*Pedido via Catálogo*`,
+        new Date().toLocaleString('pt-BR'),
+        ''
+      ];
+      let total = 0; let count=0;
+      for(const [name, v] of cart){
+        if(v.qty<=0) continue;
+        total += v.qty*v.price; count+=v.qty;
+        lines.push(`• ${name} — ${v.qty} × ${CURRENCY.format(v.price)} = ${CURRENCY.format(v.qty*v.price)}`);
+      }
+      lines.push('', `*Total:* ${CURRENCY.format(total)}`);
+      return lines.join('\n');
+    }
+
+    function sendWhatsApp(){
+      const number = normalizePhone(waNumber.value || '5511900000000');
+      const text = encodeURIComponent(buildOrderText());
+      const url = `https://wa.me/${number}?text=${text}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function openChatWhatsApp(){
+      const number = normalizePhone(waNumber.value || '5511900000000');
+      window.open(`https://wa.me/${number}`, '_blank', 'noopener');
+    }
+
+    btnSendWA.addEventListener('click', sendWhatsApp);
+    btnChatWA.addEventListener('click', (e)=>{ e.preventDefault(); openChatWhatsApp(); });
+
+    // ======= Persistência local =======
+    function persist(){
+      const data = { cart: [...cart.entries()], currentCategory, wa: waNumber.value };
+      localStorage.setItem('catalogo_v1', JSON.stringify(data));
+    }
+    function restore(){
+      try{
+        const raw = localStorage.getItem('catalogo_v1');
+        if(!raw) return;
+        const data = JSON.parse(raw);
+        currentCategory = data.currentCategory || currentCategory;
+        cart.clear();
+        (data.cart||[]).forEach(([k,v])=> cart.set(k,v));
+        if(data.wa) waNumber.value = data.wa;
+        waNumberPreview.textContent = prettyMask(waNumber.value || '(11) 90000-0000');
+      }catch(e){ console.warn('restore fail', e); }
+    }
+
+    waNumber.addEventListener('input', ()=>{
+      persist();
+      waNumberPreview.textContent = prettyMask(waNumber.value);
+      const num = normalizePhone(waNumber.value);
+      document.getElementById('btnChatWA').href = num?`https://wa.me/${num}`:'#';
+    });
+
+    function prettyMask(raw){
+      const d = (raw||'').replace(/\D+/g,'');
+      if(d.startsWith('55')){
+        const p = d.slice(2);
+        if(p.length>=11) return `(${p.slice(0,2)}) ${p.slice(2,7)}-${p.slice(7,11)}`;
+        if(p.length>=10) return `(${p.slice(0,2)}) ${p.slice(2,6)}-${p.slice(6,10)}`;
+        if(p.length>=2) return `(${p.slice(0,2)}) ${p.slice(2)}`;
+        return `(??) `+p;
+      }
+      if(d.length>=11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7,11)}`;
+      return raw||'';
+    }
+
+    btnClear.addEventListener('click', ()=>{ cart.clear(); renderCart(); persist(); });
+
+    // Inicializa
+    restore();
+    render();
+  </script>
+</body>
+</html>
